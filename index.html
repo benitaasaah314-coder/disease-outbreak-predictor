@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Disease Outbreak Predictor — Cameroon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b1120;
+      --surface:   #111827;
+      --card:      #1a2335;
+      --border:    #1f2e45;
+      --accent:    #00c9a7;
+      --danger:    #ff5757;
+      --warn:      #f59e0b;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --mono:      'JetBrains Mono', monospace;
+      --sans:      'Space Grotesk', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.6; transform: scale(1.3); }
+    }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    header span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-left: auto;
+      background: var(--card);
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0b1120 0%, #0d1f3c 50%, #0b1120 100%);
+      padding: 60px 40px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(0,201,167,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .card-header .icon {
+      font-size: 1rem;
+    }
+    .card-body { padding: 24px; }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,201,167,0.1);
+    }
+    select option { background: var(--surface); }
+
+    /* ── COMPUTED FIELD ── */
+    .computed {
+      background: rgba(0,201,167,0.05);
+      border: 1px solid rgba(0,201,167,0.2);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      cursor: not-allowed;
+    }
+
+    /* ── SUBMIT ── */
+    .btn-predict {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-predict:hover { opacity: 0.9; }
+    .btn-predict:active { transform: scale(0.98); }
+    .btn-predict:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── RESULT PANEL ── */
+    .result-panel { position: sticky; top: 24px; }
+
+    .result-box {
+      padding: 28px 24px;
+      text-align: center;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .result-idle { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .result-idle .idle-icon { font-size: 2.5rem; margin-bottom: 8px; opacity: 0.4; }
+
+    .result-label {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .result-label.outbreak { color: var(--danger); }
+    .result-label.no-outbreak { color: var(--accent); }
+
+    .result-prob {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ── GAUGE ── */
+    .gauge-wrap {
+      width: 100%;
+      padding: 0 8px;
+    }
+    .gauge-bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0 4px;
+    }
+    .gauge-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s ease, background 0.4s;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* ── HISTORY ── */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      transition: background 0.15s;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item:hover { background: rgba(255,255,255,0.02); }
+    .history-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .history-dot.outbreak { background: var(--danger); }
+    .history-dot.no-outbreak { background: var(--accent); }
+    .history-info { flex: 1; color: var(--muted); }
+    .history-info strong { color: var(--text); display: block; }
+    .history-prob {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .history-empty {
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* ── LOADING SPINNER ── */
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2px solid rgba(11,17,32,0.3);
+      border-top-color: #0b1120;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── ERROR ── */
+    .error-msg {
+      background: rgba(255,87,87,0.1);
+      border: 1px solid rgba(255,87,87,0.3);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.83rem;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot"></div>
+  <h1>Disease Outbreak Predictor</h1>
+  <span>Cameroon 2005–2010 · Random Forest</span>
+</header>
+
+<div class="hero">
+  <p class="hero-eyebrow">Public Health Decision Support</p>
+  <h2>Predict Disease Outbreaks<br>Before They Happen</h2>
+  <p>Enter epidemiological and environmental data to get an instant outbreak risk assessment powered by machine learning.</p>
+</div>
+
+<main>
+  <!-- LEFT: FORM -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <span class="icon"></span>
+        <h3>Epidemiological Input</h3>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Region</label>
+            <select id="region">
+              <option value="0">Adamawa</option>
+              <option value="1">Centre</option>
+              <option value="2" selected>East</option>
+              <option value="3">Far North</option>
+              <option value="4">Littoral</option>
+              <option value="5">North</option>
+              <option value="6">North West</option>
+              <option value="7">South</option>
+              <option value="8">South West</option>
+              <option value="9">West</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Year</label>
+            <select id="year">
+              <option value="2005">2005</option>
+              <option value="2006">2006</option>
+              <option value="2007">2007</option>
+              <option value="2008" selected>2008</option>
+              <option value="2009">2009</option>
+              <option value="2010">2010</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Epidemiological Week (1–52)</label>
+            <input type="number" id="epi_week" value="20" min="1" max="52"/>
+          </div>
+
+          <div class="form-group">
+            <label>Avg Temperature (°C)</label>
+            <input type="number" id="avg_temp" value="27.5" step="0.1"/>
+          </div>
+
+          <div class="form-group">
+            <label>Rainfall (mm)</label>
+            <input type="number" id="rainfall" value="180" step="0.1"/>
+          </div>
+
+          <div class="form-group">
+            <label>Sanitation Index (0–1)</label>
+            <input type="number" id="sanitation" value="0.45" step="0.01" min="0" max="1"/>
+          </div>
+
+          <div class="form-group">
+            <label>Malaria Cases</label>
+            <input type="number" id="malaria" value="120" min="0" oninput="updateTotal()"/>
+          </div>
+
+          <div class="form-group">
+            <label>Cholera Cases</label>
+            <input type="number" id="cholera" value="15" min="0" oninput="updateTotal()"/>
+          </div>
+
+          <div class="form-group">
+            <label>Typhoid Cases</label>
+            <input type="number" id="typhoid" value="30" min="0" oninput="updateTotal()"/>
+          </div>
+
+          <div class="form-group">
+            <label>Total Cases (auto-computed)</label>
+            <input type="number" id="total_cases" value="165" class="computed" readonly/>
+          </div>
+
+        </div>
+
+        <button class="btn-predict" id="predictBtn" onclick="predict()">
+          <span id="btnText">Run Prediction</span>
+        </button>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: RESULT + HISTORY -->
+  <div class="result-panel">
+
+    <!-- Result card -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <span class="icon"></span>
+        <h3>Prediction Result</h3>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-idle">
+          <div class="idle-icon"></div>
+          Fill in the form and click<br><strong>Run Prediction</strong> to get a result.
+        </div>
+      </div>
+
+      <div class="stats-row" id="statsRow" style="display:none">
+        <div class="stat-item">
+          <div class="stat-value" id="statProb">—</div>
+          <div class="stat-label">Outbreak Prob.</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="statConf">—</div>
+          <div class="stat-label">Confidence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon"></span>
+        <h3>Recent Predictions</h3>
+      </div>
+      <div id="historyList">
+        <div class="history-empty">No predictions yet.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const history = [];
+
+  function updateTotal() {
+    const m = parseInt(document.getElementById('malaria').value) || 0;
+    const c = parseInt(document.getElementById('cholera').value) || 0;
+    const t = parseInt(document.getElementById('typhoid').value) || 0;
+    document.getElementById('total_cases').value = m + c + t;
+  }
+
+  async function predict() {
+    const btn = document.getElementById('predictBtn');
+    const btnText = document.getElementById('btnText');
+    const resultBox = document.getElementById('resultBox');
+    const statsRow = document.getElementById('statsRow');
+    const errorMsg = document.getElementById('errorMsg');
+
+    errorMsg.style.display = 'none';
+
+    // Build payload
+    const payload = {
+      Region_Encoded:       parseInt(document.getElementById('region').value),
+      Year:                 parseInt(document.getElementById('year').value),
+      Epidemiological_Week: parseInt(document.getElementById('epi_week').value),
+      Avg_Temp:             parseFloat(document.getElementById('avg_temp').value),
+      Rainfall:             parseFloat(document.getElementById('rainfall').value),
+      Sanitation_Index:     parseFloat(document.getElementById('sanitation').value),
+      Malaria_Cases:        parseInt(document.getElementById('malaria').value),
+      Cholera_Cases:        parseInt(document.getElementById('cholera').value),
+      Typhoid_Cases:        parseInt(document.getElementById('typhoid').value),
+      Total_Cases:          parseInt(document.getElementById('total_cases').value),
+    };
+
+    // Loading state
+    btn.disabled = true;
+    btnText.innerHTML = '';
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner';
+    btn.appendChild(spinner);
+    resultBox.innerHTML = '<div class="result-idle"><div class="idle-icon" style="opacity:1;animation:spin 1s linear infinite;display:inline-block">⚙️</div><br>Analyzing data...</div>';
+    statsRow.style.display = 'none';
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      const data = await res.json();
+
+      const isOutbreak = data.prediction === 1;
+      const prob = (data.outbreak_probability * 100).toFixed(1);
+      const conf = isOutbreak
+        ? (data.outbreak_probability * 100).toFixed(1)
+        : ((1 - data.outbreak_probability) * 100).toFixed(1);
+
+      const barColor = isOutbreak
+        ? `linear-gradient(90deg, ${getComputedStyle(document.documentElement).getPropertyValue('--warn').trim()}, var(--danger, #ff5757))`
+        : `linear-gradient(90deg, #00c9a7, #00e5c3)`;
+
+      resultBox.innerHTML = `
+        <div style="font-size:2.8rem">${isOutbreak ? '' : ''}</div>
+        <div class="result-label ${isOutbreak ? 'outbreak' : 'no-outbreak'}">
+          ${data.label}
+        </div>
+        <div class="gauge-wrap">
+          <div class="result-prob">Outbreak probability</div>
+          <div class="gauge-bar-bg">
+            <div class="gauge-bar-fill" style="width:${prob}%; background:${isOutbreak ? '#ff5757' : '#00c9a7'}"></div>
+          </div>
+          <div class="gauge-labels"><span>0%</span><span>${prob}%</span><span>100%</span></div>
+        </div>
+      `;
+
+      document.getElementById('statProb').textContent = prob + '%';
+      document.getElementById('statConf').textContent = conf + '%';
+      statsRow.style.display = 'grid';
+
+      // Add to history
+      const region = document.getElementById('region');
+      const regionName = region.options[region.selectedIndex].text;
+      const year = document.getElementById('year').value;
+      history.unshift({ label: data.label, prob, regionName, year, isOutbreak });
+      if (history.length > 6) history.pop();
+      renderHistory();
+
+    } catch (err) {
+      resultBox.innerHTML = '<div class="result-idle"><div class="idle-icon"></div>Could not connect to API.<br>Make sure App.py is running.</div>';
+      errorMsg.textContent = 'Error: ' + err.message + '. Is python App.py running on port 5000?';
+      errorMsg.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.removeChild(btn.querySelector('.spinner'));
+      btnText.textContent = 'Run Prediction';
+    }
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">No predictions yet.</div>';
+      return;
+    }
+    list.innerHTML = history.map(h => `
+      <div class="history-item">
+        <div class="history-dot ${h.isOutbreak ? 'outbreak' : 'no-outbreak'}"></div>
+        <div class="history-info">
+          <strong>${h.label}</strong>
+          ${h.regionName} · ${h.year}
+        </div>
+        <div class="history-prob">${h.prob}%</div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
